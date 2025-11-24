@@ -1,10 +1,16 @@
 from database.models.connections import engine
 from sqlmodel import Session
 from fastapi import FastAPI
+# from fastapi.middleware.cors import CORSMiddleware
+# from app.utils.middleware import AuthMiddleware
 from sqlalchemy import text
+from app.routers import user
 
 
 app = FastAPI(root_path="/api")
+
+app.include_router(user.router)
+
 
 @app.get("/")
 def read_root():
@@ -14,7 +20,7 @@ def read_root():
 def connect_to_db():
     try:
         with Session(engine) as session:
-            session.exec(text("SELECT 1"))
+            session.execute(text("SELECT 1"))
         print("Database connection established")
     except Exception as e:
         print("Database connection failed:", e)
