@@ -9,6 +9,7 @@ from typing import Annotated, Optional
 from datetime import timedelta
 from sqlmodel import Session,select
 from database.models.connections import get_session
+from app.middleware.role import CheckRole
 from app.services.auth import authenticate, create_access_token, hash_password, verify_password, get_current_user, get_users_list, list_users, userResponse
 load_dotenv()
 ACCESS_TOKEN_EXPIRE_MINUTES=int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES"))
@@ -75,34 +76,32 @@ async def login_for_access_token(
         )
     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
-        data={"sub": user.email,
-              "name": user.name}, expires_delta=access_token_expires
+        data={"id": user.id}, expires_delta=access_token_expires
     )
     return Token(access_token=access_token, token_type="bearer")
 
 @router.get("/me")
-def get_current_user_info(current_user: User = Depends(get_current_user)):
-    """
-    Get current authenticated user's information.
-    This is a protected route - requires valid JWT token.
-    """
+def get_current_user_info(user: User = Depends(CheckRole([Role.ADMIN, Role.USER]))):
+   
     return userResponse(
-        id=current_user.id,
-        full_name=current_user.name,
-        email=current_user.email,
-        role=current_user.role
+        id=user.id,
+        full_name=user.name,
+        email=user.email,
+        role=user.role
     )
 
 @router.get("/UsersList", response_model=list[userResponse])
 def get_users_list_endpoint(
-    session: Session = Depends(get_session)
+    session: Session = Depends(get_session),
+    user: User = Depends(CheckRole([Role.ADMIN]))
 ):
- 
+  
     return get_users_list(session)
     
 @router.get("/users", response_model=list[userResponse])
 def list_users_endpoint(
     session: Session = Depends(get_session),
+    user: User = Depends(CheckRole([Role.ADMIN])),
     # Pagination
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=100),
@@ -117,15 +116,11 @@ def list_users_endpoint(
 @router.delete("/{user_id}")
 def delete_user(
     user_id: str,
-    request: Request,
-    session: Session = Depends(get_session)
+    session: Session = Depends(get_session),
+    user: User = Depends(CheckRole([Role.ADMIN]))
 ):
-   
-    # Get admin user from request state (set by middleware)
-    admin_user = request.state.user
-    
     # Check if admin is trying to delete themselves
-    if admin_user.id == user_id:
+    if user.id == user_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You cannot delete your own account"

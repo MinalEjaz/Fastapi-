@@ -3,7 +3,7 @@ from sqlmodel import Session
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
 # from fastapi.middleware.cors import CORSMiddleware
-from app.middleware import JWTAuthenticationMiddleware, AdminCheckMiddleware
+
 from sqlalchemy import text
 from app.routers import user
 
@@ -26,9 +26,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(root_path="/api", lifespan=lifespan)
 
-# Add middlewares (order matters - JWT first, then Admin check)
-app.add_middleware(AdminCheckMiddleware)  # Admin check runs second
-app.add_middleware(JWTAuthenticationMiddleware)  # JWT auth runs first
+
 
 app.include_router(user.router)
 

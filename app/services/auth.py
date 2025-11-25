@@ -67,9 +67,8 @@ def get_current_user(
     try:
         # Decode and verify token
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        email: str = payload.get("sub")
-        name: str = payload.get("name")
-        if email is None or name is None:
+        id: str = payload.get("id")
+        if id is None:
             raise credentials_exception
         
         
@@ -83,8 +82,7 @@ def get_current_user(
         raise credentials_exception
     
     # Get user from database
-    statement = select(User).where((User.email == email) & (User.name == name)
-)
+    statement = select(User).where(User.id == id)
     user = session.exec(statement).first()
     if user is None:
         raise credentials_exception
