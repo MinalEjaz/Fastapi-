@@ -1,10 +1,7 @@
-# Public routes that don't require authentication
-PUBLIC_ROUTES = [
+PUBLIC_PATHS = [
     "/api/users/login",
     "/api/users/",
-    "/api/",
+    "/api/users/me",  # Allow /me endpoint for all authenticated users
     "/docs",
-    "/openapi.json",
-    "/redoc"
+    "/api/openapi.json"
 ]
-

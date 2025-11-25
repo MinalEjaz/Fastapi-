@@ -2,8 +2,7 @@ from database.models.connections import engine
 from sqlmodel import Session
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
-# from fastapi.middleware.cors import CORSMiddleware
-
+from app.middleware.authentication import JWTAuthenticationMiddleware
 from sqlalchemy import text
 from app.routers import user
 
@@ -26,7 +25,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(root_path="/api", lifespan=lifespan)
 
-
+# Add JWT authentication middleware
+app.add_middleware(JWTAuthenticationMiddleware)
 
 app.include_router(user.router)
 
