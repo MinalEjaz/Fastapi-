@@ -4,8 +4,8 @@ from enum import Enum
 import uuid
 
 class Role(str,Enum):
-    ADMIN="admin"
-    USER="user"
+    ADMIN="ADMIN"
+    USER="USER"
 
 class User(SQLModel, table=True):
     """Application user (admin or regular)."""

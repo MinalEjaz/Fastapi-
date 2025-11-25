@@ -1,23 +1,16 @@
 from database.models.connections import engine
 from sqlmodel import Session
 from fastapi import FastAPI
+from contextlib import asynccontextmanager
 # from fastapi.middleware.cors import CORSMiddleware
-# from app.utils.middleware import AuthMiddleware
+from app.middleware import JWTAuthenticationMiddleware, AdminCheckMiddleware
 from sqlalchemy import text
 from app.routers import user
 
 
-app = FastAPI(root_path="/api")
-
-app.include_router(user.router)
-
-
-@app.get("/")
-def read_root():
-    return {"Hello": "World"}
-
-@app.on_event("startup")
-def connect_to_db():
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
     try:
         with Session(engine) as session:
             session.execute(text("SELECT 1"))
@@ -25,10 +18,23 @@ def connect_to_db():
     except Exception as e:
         print("Database connection failed:", e)
         raise e
-
-@app.on_event("shutdown")
-def close_connection_pool():
+    yield
+    # Shutdown
     engine.dispose()  # Close all connections
     print("Connection pool closed")
+
+
+app = FastAPI(root_path="/api", lifespan=lifespan)
+
+# Add middlewares (order matters - JWT first, then Admin check)
+app.add_middleware(AdminCheckMiddleware)  # Admin check runs second
+app.add_middleware(JWTAuthenticationMiddleware)  # JWT auth runs first
+
+app.include_router(user.router)
+
+
+@app.get("/")
+def read_root():
+    return {"Hello": "World"}
 
 
