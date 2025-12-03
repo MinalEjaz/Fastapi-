@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from contextlib import asynccontextmanager
 from app.middleware.authentication import JWTAuthenticationMiddleware
 from sqlalchemy import text
-from app.routers import user
+from app.routers import user, facebook, whatsapp, instagram
 
 
 @asynccontextmanager
@@ -29,6 +29,9 @@ app = FastAPI(root_path="/api", lifespan=lifespan)
 app.add_middleware(JWTAuthenticationMiddleware)
 
 app.include_router(user.router)
+app.include_router(facebook.router)
+app.include_router(whatsapp.router)
+app.include_router(instagram.router)
 
 
 @app.get("/")

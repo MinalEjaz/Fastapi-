@@ -82,8 +82,9 @@ def get_current_user(
         raise credentials_exception
     
     # Get user from database
-    statement = select(User).where(User.id == id)
-    user = session.exec(statement).first()
+    statement = select(User).where((User.id == id)
+)
+    user = session.exec(statement)
     if user is None:
         raise credentials_exception
     

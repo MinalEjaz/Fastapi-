@@ -14,6 +14,14 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 
 from database.models.config import DATABASE_URL
 from database.models import User  # Import all models here
+from database.models.whatsapp.user import User as WhatsAppUser
+from database.models.whatsapp.thread import Thread as WhatsAppThread
+from database.models.email.user import User as EmailUser
+from database.models.email.thread import Thread as EmailThread
+from database.models.facebook.user import User as FacebookUser
+from database.models.facebook.thread import Thread as FacebookThread
+from database.models.instagram.user import User as InstagramUser
+from database.models.instagram.thread import Thread as InstagramThread
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
