@@ -6,6 +6,7 @@ from database.models import User, Role
 from app.services.auth import get_current_user
 from sqlmodel import Session, select
 from database.models.connections import engine
+from app.constants import PUBLIC_PATHS
 import os
 import jwt
 from dotenv import load_dotenv
@@ -14,28 +15,8 @@ load_dotenv()
 SECRET_KEY = os.getenv("SECRET_KEY")
 ALGORITHM = os.getenv("ALGORITHM")
 
-PUBLIC_PATHS = [
-    "/api/users/login",
-    "/api/users/",
-    "/api/users/me",  # Allow /me endpoint for all authenticated users
-    "/docs",
-    "/api/openapi.json"
-]
 
-# Admin-only endpoints (require admin role)
-ADMIN_PATHS = [
-    "/api/users/UsersList",
-    "/api/users/users",
-    "/api/users/"  # Delete endpoint pattern
-]
-def get_admin_user(current_user: User = Depends(get_current_user)) -> User:
-   
-    if current_user.role != Role.ADMIN:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only admin users can access this endpoint"
-        )
-    return current_user
+
 
 class JWTAuthenticationMiddleware(BaseHTTPMiddleware):
   
@@ -43,9 +24,26 @@ class JWTAuthenticationMiddleware(BaseHTTPMiddleware):
         # Get the path
         path = request.url.path
         
+        # Debug: Print path for troubleshooting
+        print(f"🔍 Middleware checking path: {path}")
+        print(f"🔍 Method: {request.method}")
+        
+        # Check if it's a webhook endpoint - allow any path containing "/webhook"
+        is_webhook = "/webhook" in path
+        
         # Allow public paths (no JWT required)
-        if path in PUBLIC_PATHS:
+        # Check exact match or if path starts with any public path
+        is_public = (
+            path in PUBLIC_PATHS or 
+            any(path.startswith(public_path.rstrip("/")) for public_path in PUBLIC_PATHS) or
+            is_webhook  # Explicitly allow ALL webhook endpoints
+        )
+        
+        if is_public:
+            print(f"✅ Path {path} is public, skipping authentication")
             return await call_next(request)
+        
+        print(f"🔒 Path {path} requires authentication")
 
         # Read Authorization header
         auth_header = request.headers.get("Authorization")
@@ -64,10 +62,10 @@ class JWTAuthenticationMiddleware(BaseHTTPMiddleware):
             payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
 
             # Extract user email and name
-            email = payload.get("sub")
-            name = payload.get("name")
+            id = payload.get("id")
             
-            if email is None:
+            
+            if id is None:
                 return JSONResponse(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     content={"detail": "Invalid token payload"}
@@ -75,7 +73,7 @@ class JWTAuthenticationMiddleware(BaseHTTPMiddleware):
 
             # Fetch user from DB using SQLModel
             with Session(engine) as session:
-                statement = select(User).where((User.email == email) & (User.name == name))
+                statement = select(User).where(User.id == id)
                 user = session.exec(statement).first()
 
                 if not user:
@@ -109,41 +107,3 @@ class JWTAuthenticationMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
-class AdminCheckMiddleware(BaseHTTPMiddleware):
-    
-    async def dispatch(self, request: Request, call_next):
-        # Get the path
-        path = request.url.path
-        
-        # Allow public paths (no admin check needed)
-        if path in PUBLIC_PATHS:
-            return await call_next(request)
-        
-        # Check if endpoint requires admin
-        # Admin endpoints: UsersList, users (list), and delete endpoints
-        is_admin_endpoint = (
-            path in ["/api/users/UsersList", "/api/users/users"] or
-            (path.startswith("/api/users/") and path not in PUBLIC_PATHS and path != "/api/users/me")
-        )
-        
-        # If not an admin endpoint, skip admin check
-        if not is_admin_endpoint:
-            return await call_next(request)
-        
-        # Get user from request state (set by JWT middleware)
-        user = getattr(request.state, 'user', None)
-        
-        if not user:
-            return JSONResponse(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                content={"detail": "User not authenticated"}
-            )
-        
-        # Check if user is admin
-        if user.role != Role.ADMIN:
-            return JSONResponse(
-                status_code=status.HTTP_403_FORBIDDEN,
-                content={"detail": "Only admin users can access this endpoint"}
-            )
-        
-        return await call_next(request)

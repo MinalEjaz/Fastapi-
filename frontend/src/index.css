@@ -1,0 +1,107 @@
+/* Salesforce CRM Theme - Global Styles */
+
+:root {
+  /* Salesforce Brand Colors */
+  --sf-primary: #00A1E0;
+  --sf-primary-dark: #1798C1;
+  --sf-primary-light: #E5F5FC;
+  --sf-secondary: #16325C;
+  --sf-success: #2E844A;
+  --sf-warning: #FFB75D;
+  --sf-error: #C23934;
+  
+  /* Neutral Colors */
+  --sf-gray-50: #FAFAFA;
+  --sf-gray-100: #F5F5F5;
+  --sf-gray-200: #EEEEEE;
+  --sf-gray-300: #E0E0E0;
+  --sf-gray-400: #BDBDBD;
+  --sf-gray-500: #9E9E9E;
+  --sf-gray-600: #757575;
+  --sf-gray-700: #616161;
+  --sf-gray-800: #424242;
+  --sf-gray-900: #212121;
+  
+  /* Text Colors */
+  --sf-text-primary: #16325C;
+  --sf-text-secondary: #706E6B;
+  --sf-text-disabled: #C9C7C5;
+  
+  /* Border Colors */
+  --sf-border: #DDDBDA;
+  --sf-border-light: #EEEEEE;
+  
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  
+  color-scheme: light;
+  color: var(--sf-text-primary);
+  background-color: #FFFFFF;
+  
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: var(--sf-gray-50);
+  color: var(--sf-text-primary);
+}
+
+a {
+  font-weight: 500;
+  color: var(--sf-primary);
+  text-decoration: inherit;
+}
+
+a:hover {
+  color: var(--sf-primary-dark);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+button:focus,
+button:focus-visible {
+  outline: 2px solid var(--sf-primary);
+  outline-offset: 2px;
+}
+
+input {
+  font-family: inherit;
+}
+
+input:focus {
+  outline: none;
+}
+
+/* Scrollbar Styling (Salesforce-like) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--sf-gray-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--sf-gray-400);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--sf-gray-500);
+}
